@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Staking DApp · 简单质押</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Simple Staking DApp</h1>
+      <p class="subtitle">教育演示 · 仅质押 / 取消质押 / 领取奖励</p>
+    </header>
+
+    <section class="card">
+      <div class="row between">
+        <div>
+          <div class="label">钱包</div>
+          <div id="walletAddress" class="mono">未连接</div>
+        </div>
+        <button id="connectBtn" type="button">连接钱包</button>
+      </div>
+      <div id="networkHint" class="hint"></div>
+    </section>
+
+    <section class="card stats">
+      <div class="stat">
+        <div class="label">余额</div>
+        <div id="walletBalance" class="value">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">已质押</div>
+        <div id="stakedBalance" class="value">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">待领奖励</div>
+        <div id="pendingRewards" class="value">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="label" for="amountInput">金额（STK）</label>
+      <input id="amountInput" type="text" inputmode="decimal" placeholder="例如 10" />
+      <div class="actions">
+        <button id="stakeBtn" type="button" disabled>质押</button>
+        <button id="unstakeBtn" type="button" disabled>取消质押</button>
+        <button id="claimBtn" type="button" disabled>领取奖励</button>
+        <button id="refreshBtn" type="button" disabled class="ghost">刷新</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">状态</div>
+      <pre id="status" class="status">请先连接 MetaMask，并切换到 Localhost 8545（chainId 31337）。</pre>
+    </section>
+
+    <footer>
+      <p>⚠️ 本项目仅供学习，未经审计，请勿用于真实资金。</p>
+      <p id="contractInfo" class="mono small"></p>
+    </footer>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./abis.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

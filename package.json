@@ -1,0 +1,35 @@
+{
+  "name": "simple-staking-dapp",
+  "version": "1.0.0",
+  "description": "Beginner-friendly staking DApp (Hardhat + HTML + ethers.js)",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "frontend": "npx --yes serve frontend -p 3000"
+  },
+  "keywords": [
+    "staking",
+    "dapp",
+    "hardhat",
+    "ethers",
+    "solidity"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "keccak@3.0.4": true,
+    "secp256k1@4.0.5": true
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "hardhat": "^2.30.0"
+  }
+}
