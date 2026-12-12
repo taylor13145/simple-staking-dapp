@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simple Staking DApp · 简单质押</title>
   <link rel="stylesheet" href="./style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
+    integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
+    crossorigin="anonymous"
+  ></script>
 </head>
 <body>
   <div class="page">
     <header>
       <h1>Simple Staking DApp</h1>
-      <p class="subtitle">教育演示 · 仅质押 / 取消质押 / 领取奖励</p>
+      <p class="subtitle">教育演示 · 质押 / 取消质押 / 领取奖励 / 退出</p>
     </header>
 
     <section class="card">
@@ -40,13 +44,29 @@
       </div>
     </section>
 
+    <section class="card stats info">
+      <div class="stat">
+        <div class="label">总质押量</div>
+        <div id="totalStaked" class="value small-value">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">奖励速率</div>
+        <div id="rewardRate" class="value small-value">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">本周期结束</div>
+        <div id="periodEnd" class="value small-value">—</div>
+      </div>
+    </section>
+
     <section class="card">
-      <label class="label" for="amountInput">金额（STK）</label>
+      <label class="label" id="amountLabel" for="amountInput">金额（STK）</label>
       <input id="amountInput" type="text" inputmode="decimal" placeholder="例如 10" />
       <div class="actions">
         <button id="stakeBtn" type="button" disabled>质押</button>
         <button id="unstakeBtn" type="button" disabled>取消质押</button>
         <button id="claimBtn" type="button" disabled>领取奖励</button>
+        <button id="exitBtn" type="button" disabled>退出（本金+奖励）</button>
         <button id="refreshBtn" type="button" disabled class="ghost">刷新</button>
       </div>
     </section>

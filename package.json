@@ -8,7 +8,8 @@
     "test": "hardhat test",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
-    "frontend": "npx --yes serve frontend -p 3000"
+    "frontend": "npx --yes serve frontend -p 3000",
+    "coverage": "hardhat coverage"
   },
   "keywords": [
     "staking",
@@ -21,7 +22,8 @@
   "license": "MIT",
   "type": "commonjs",
   "dependencies": {
-    "@openzeppelin/contracts": "^5.6.1"
+    "@openzeppelin/contracts": "^5.6.1",
+    "dotenv": "^18.0.10"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

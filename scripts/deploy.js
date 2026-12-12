@@ -3,36 +3,40 @@ const path = require("path");
 const hre = require("hardhat");
 
 async function main() {
-  const [deployer] = await hre.ethers.getSigners();
+  const { ethers, network } = hre;
+  const [deployer] = await ethers.getSigners();
+  const chainId = Number((await ethers.provider.getNetwork()).chainId);
+  console.log("Network:", network.name, "chainId:", chainId);
   console.log("Deployer:", deployer.address);
 
-  // 奖励速率：每秒每 1e18 质押代币发放 1e15 奖励（约 0.001 / 秒 / 代币）
-  // 本地演示会很快看到奖励增长；生产环境务必改小。
-  const rewardRate = hre.ethers.parseUnits("0.001", 18); // 1e15
+  // 可选环境变量（见 .env.example），均有默认值
+  const rewardsDuration = BigInt(process.env.REWARDS_DURATION || 30 * 24 * 3600);
+  const rewardAmount = ethers.parseUnits(process.env.REWARD_AMOUNT || "1000000", 18);
+  const maxRewardRate = process.env.MAX_REWARD_RATE
+    ? BigInt(process.env.MAX_REWARD_RATE)
+    : ethers.parseUnits("1", 18); // 每秒最多释放 1 个代币
 
-  const StakeToken = await hre.ethers.getContractFactory("StakeToken");
+  const StakeToken = await ethers.getContractFactory("StakeToken");
   const token = await StakeToken.deploy("Stake Token", "STK");
   await token.waitForDeployment();
   const tokenAddress = await token.getAddress();
   console.log("StakeToken:", tokenAddress);
 
-  const Staking = await hre.ethers.getContractFactory("Staking");
-  const staking = await Staking.deploy(tokenAddress, rewardRate);
+  const Staking = await ethers.getContractFactory("Staking");
+  const staking = await Staking.deploy(tokenAddress, rewardsDuration, maxRewardRate);
   await staking.waitForDeployment();
   const stakingAddress = await staking.getAddress();
   console.log("Staking:", stakingAddress);
 
-  // 铸造：部署者 1_000_000 STK；奖励池 10_000_000 STK
-  const userMint = hre.ethers.parseUnits("1000000", 18);
-  const rewardFund = hre.ethers.parseUnits("10000000", 18);
-  await (await token.mint(deployer.address, userMint)).wait();
-  await (await token.mint(deployer.address, rewardFund)).wait();
-  await (await token.approve(stakingAddress, rewardFund)).wait();
-  await (await staking.depositReward(rewardFund)).wait();
+  // 铸造：部署者 1,000,000 STK 用于体验质押；另铸造奖励预算并转入合约后登记
+  const userMint = ethers.parseUnits("1000000", 18);
+  await (await token.mint(deployer.address, userMint + rewardAmount)).wait();
+  await (await token.transfer(stakingAddress, rewardAmount)).wait();
+  await (await staking.notifyRewardAmount(rewardAmount)).wait();
 
-  console.log("Minted 1,000,000 STK to deployer");
-  console.log("Deposited 10,000,000 STK into reward pool");
-  console.log("Approach: pre-funded reward pool via depositReward (no minting rights on staking)");
+  console.log("Minted", ethers.formatUnits(userMint, 18), "STK to deployer for staking");
+  console.log("Funded reward period:", ethers.formatUnits(rewardAmount, 18), "STK over", rewardsDuration.toString(), "seconds");
+  console.log("rewardRate (wei/s):", (await staking.rewardRate()).toString());
 
   // 写出前端可读取的配置 + ABI
   const artifactsDir = path.join(__dirname, "..", "artifacts", "contracts");
@@ -44,12 +48,13 @@ async function main() {
   );
 
   const frontendDir = path.join(__dirname, "..", "frontend");
+  const rpcUrl = (network.config && network.config.url) || "http://127.0.0.1:8545";
   const config = {
-    chainId: 31337,
-    rpcUrl: "http://127.0.0.1:8545",
+    chainId,
+    // 测试网 RPC 可能含密钥，仅在本地链时写入前端配置
+    rpcUrl: chainId === 31337 ? rpcUrl : "",
     stakeToken: tokenAddress,
     staking: stakingAddress,
-    rewardRate: rewardRate.toString(),
   };
 
   fs.writeFileSync(
