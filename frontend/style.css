@@ -147,3 +147,5 @@ footer p { margin: 6px 0; }
 @media (max-width: 480px) {
   .stats { grid-template-columns: 1fr; }
 }
+
+.small-value { font-size: 0.95rem; word-break: break-word; }
